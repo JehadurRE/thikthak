@@ -93,8 +93,9 @@ honest-limits section, AGENTS.md, and this pack. No screenshot is faked;
 diagrams are hand-written SVG in `docs/`.
 
 ### 7. Ship — GitHub via `gh` CLI; GitHub Pages workflow
-Public repo and live URL are recorded in the project summary once pushed
-(see `thikthak-summary.md` alongside the repo folder). Static build
+Public repo: https://github.com/JehadurRE/thikthak (pushed via `gh` CLI,
+13 Dec 2026). Live URL: http://gh.jehadurre.me/thikthak/ (GitHub Pages,
+verified HTTP 200; CI and Pages workflows both succeeded on first push). Static build
 (`npm run build:static` → `dist/index.html` + `dist/checker.js`) is deployed
 by `.github/workflows/pages.yml`. The Google Form submission is deliberately
 NOT done yet: it happens after the author reviews the project and completes

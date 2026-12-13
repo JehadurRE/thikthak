@@ -23,6 +23,8 @@ when it cannot be edited. ThikThak is the check-before-sending step: every
 flag shows **what was found, what the fact sheet says, why it matters, and
 how to fix it**.
 
+**Live demo:** http://gh.jehadurre.me/thikthak/  ·  **Repo:** https://github.com/JehadurRE/thikthak
+
 ## Quick start
 
 ```bash
