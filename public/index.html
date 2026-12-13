@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThikThak — check the reply before you send it</title>
+<style>
+:root{--pink:#ec4899;--ink:#1f2430;--muted:#68707f;--line:#e7e3ee;--bg:#fff7fb;--ok:#0a7d4f;--warn:#b25e00;--err:#c81e3a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:28px 20px 8px;max-width:1100px;margin:auto}h1{margin:0;font-size:2.2rem}h1 span{color:var(--pink)}
+.sub{color:var(--muted);max-width:70ch}main{max-width:1100px;margin:auto;padding:16px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 24px rgba(236,72,153,.07)}
+label{font-weight:650;display:block;margin:12px 0 6px}textarea{width:100%;min-height:130px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+#facts{min-height:210px;font-family:ui-monospace,monospace;font-size:.82rem}
+button{background:var(--pink);color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;margin:14px 8px 0 0}
+button.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
+#verdict{font-weight:800;padding:12px;border-radius:10px;background:#f4f1f8}
+.finding{border-left:5px solid var(--muted);padding:10px 12px;margin:10px 0;background:#fbfafc;border-radius:8px}
+.finding.error{border-color:var(--err)}.finding.warning{border-color:var(--warn)}.finding.info{border-color:var(--pink)}
+.tag{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+small{color:var(--muted)}footer{max-width:1100px;margin:auto;padding:0 20px 30px;color:var(--muted)}
+</style></head><body>
+<header><h1>Thik<span>Thak</span> ঠিকঠাক</h1>
+<p class="sub">Paste a draft reply for your Facebook Page, keep one small fact sheet as the source of truth,
+and ThikThak flags wrong games, wrong address, wrong price, wrong deadline, stale dates and near-duplicate
+replies <b>before</b> you send. Deterministic rules, runs entirely in your browser, no API key, nothing is sent anywhere.</p></header>
+<main>
+<section class="card">
+<label for="draft">Draft reply</label><textarea id="draft"></textarea>
+<label for="previous">Previous replies already sent (optional, separate with a line of ---)</label>
+<textarea id="previous" style="min-height:70px"></textarea>
+<button id="check">Check reply</button><button class="ghost" id="bad">Load a wrong example</button><button class="ghost" id="good">Load a correct example</button>
+<label for="facts">Fact sheet (JSON — your source of truth)</label><textarea id="facts" spellcheck="false"></textarea>
+</section>
+<section class="card"><div id="verdict">Press “Check reply”.</div><div id="out"></div>
+<p><small>Demo data is synthetic. Edit the fact sheet to your own Page's facts; ThikThak only checks
+against what you put there. No flag does not prove a reply is correct — it means no contradiction was found.</small></p></section>
+</main>
+<footer>Built for the GeeksforGeeks × OpenAI Build with Codex 1-month challenge. MIT licensed.</footer>
+<script src="checker.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('facts').value=JSON.stringify(ThikThak.DEFAULT_FACTS,null,2);
+const BAD="Assalamu alaikum! We have Ball Pool, Trampoline and Swing — all 11 games! December offer only 300 taka for 1 hour, guardian fee 100 taka. Visit us at Road #09, House #12, 3rd Floor. Drawing competition registration deadline is 16 December. Call 01812345678.";
+const GOOD="Assalamu alaikum! Our December offer is 200 taka for 2 full hours, all rides included, 1 guardian free. Please follow our Facebook Page and Instagram and show it at the counter. We are at Road #07, House #5/3, 2nd Floor, open 10:30 AM to 10:30 PM. Call 01700000000.";
+$('draft').value=BAD;
+function run(){
+  let facts; try{facts=JSON.parse($('facts').value)}catch(e){$('verdict').textContent='Fact sheet is not valid JSON: '+e.message;$('out').innerHTML='';return}
+  const previous=$('previous').value.split(/^\s*---\s*$/m).map(s=>s.trim()).filter(Boolean);
+  const r=ThikThak.checkReply({draft:$('draft').value,facts,previousReplies:previous});
+  $('verdict').textContent=r.summary.verdict+'  ('+r.summary.errors+' errors, '+r.summary.warnings+' warnings, '+r.summary.info+' notes)';
+  $('out').innerHTML=r.findings.length?r.findings.map(f=>
+    '<div class="finding '+f.severity+'"><span class="tag">'+f.severity+' · '+f.category+'</span>'+
+    '<div><b>Found:</b> '+escapeHtml(String(f.found))+' &nbsp; <b>Expected:</b> '+escapeHtml(String(f.expected))+'</div>'+
+    '<div>'+escapeHtml(f.explanation)+'</div><small>Fix: '+escapeHtml(f.suggestion)+'</small></div>').join('')
+    :'<p>No contradictions found against the fact sheet. Read it once yourself, then send.</p>';
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('check').onclick=run; $('bad').onclick=()=>{$('draft').value=BAD;run()}; $('good').onclick=()=>{$('draft').value=GOOD;run()};
+run();
+</script></body></html>

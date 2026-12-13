@@ -1,0 +1,14 @@
+{
+  "name": "thikthak",
+  "version": "0.1.0",
+  "description": "Reply fact-checker for small Facebook Pages: flag wrong games, address, price, deadline, stale dates and near-duplicate replies before sending.",
+  "license": "MIT",
+  "author": "Md. Jehadur Rahman Emran",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "build:static": "node scripts/build-static.js",
+    "demo": "node scripts/demo.js"
+  }
+}
